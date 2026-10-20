@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LinkedIn US Awareness Trial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: executive one-screen dashboard (summary band, KPI row, charts, planner, review, approval), plus a slide-by-slide presentation mode */
+:root{
+  --navy:#0A1F44; --teal:#5BB4BC; --gold:#E8B452; --sage:#8FB39A;
+  --bg:#F3F5F9; --surface:#FFFFFF; --ink:#0A1F44; --muted:#5A6782; --line:#DCE2EC;
+  --band:#0A1F44; --band-ink:#FFFFFF; --band-muted:#B7C3D9;
+  --teal-soft:rgba(91,180,188,.16); --gold-soft:rgba(232,180,82,.18);
+  --display:"Avenir Next","Avenir","Nunito Sans",Calibri,"Segoe UI",sans-serif;
+  --body:Calibri,"Avenir Next","Nunito Sans","Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#071533; --surface:#0E2550; --ink:#EEF2F9; --muted:#A3B1CC; --line:#1F3A6B;
+  --band:#0E2550; --band-ink:#FFFFFF; --band-muted:#A3B1CC;
+  --teal-soft:rgba(91,180,188,.2); --gold-soft:rgba(232,180,82,.2); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#071533; --surface:#0E2550; --ink:#EEF2F9; --muted:#A3B1CC; --line:#1F3A6B;
+  --band:#0E2550; --band-ink:#FFFFFF; --band-muted:#A3B1CC;
+  --teal-soft:rgba(91,180,188,.2); --gold-soft:rgba(232,180,82,.2); color-scheme:dark}
+
+*{box-sizing:border-box}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+h2{font-size:22px;font-weight:700}
+h3{font-size:16px;font-weight:700}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+.muted{color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+
+/* Band */
+.band{background:var(--band);color:var(--band-ink)}
+.band .wrap{padding-block:28px 32px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:end}
+.band h1{font-size:34px;font-weight:700;line-height:1.15;margin-top:8px}
+.band p{color:var(--band-muted);margin:12px 0 0;max-width:62ch}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid rgba(255,255,255,.22);color:var(--band-ink)}
+.chip.gold{background:var(--gold);color:#0A1F44;border-color:var(--gold)}
+.ask{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:18px}
+.ask .big{font-family:var(--display);font-size:38px;font-weight:700;color:var(--gold);line-height:1.1}
+.ask .sub{color:var(--band-muted);font-size:14px}
+
+/* Toolbar */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding-block:16px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:transparent;color:var(--ink);font:600 14px var(--body);padding:8px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+:root[data-theme="dark"] .seg button[aria-pressed="true"]{background:var(--teal);color:#0A1F44}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .seg button[aria-pressed="true"]{background:var(--teal);color:#0A1F44}}
+.btn{border:0;border-radius:8px;background:var(--gold);color:#0A1F44;font:700 14px var(--body);padding:9px 16px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+
+/* Sections */
+main{display:grid;gap:20px;padding-bottom:40px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px}
+.panel-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:16px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.kpi .label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.kpi .value{font-family:var(--display);font-size:26px;font-weight:700;margin-top:6px;line-height:1.15}
+.kpi .note{font-size:13px;color:var(--muted);margin-top:4px}
+.kpi.hl{border-color:var(--gold);background:var(--gold-soft)}
+
+/* Compare table */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+thead th:nth-child(3){color:#0A1F44;background:var(--gold)}
+td:nth-child(3){background:var(--gold-soft);font-weight:700}
+
+/* Charts */
+svg text{font-family:var(--body)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* Planner */
+.planner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+.field label{display:flex;justify-content:space-between;font-weight:700;font-size:15px}
+.field + .field{margin-top:18px}
+input[type=range]{width:100%;accent-color:var(--teal);margin-top:8px}
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.out .kpi .value{font-size:22px}
+.flag{font-size:13px;margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--teal-soft)}
+
+/* Objectives */
+.objs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.obj{border-top:4px solid var(--teal);padding:14px 4px 0}
+.obj.primary{border-top-color:var(--gold)}
+.obj .tag{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.obj h3{margin-top:4px}
+.obj p{margin:6px 0 0;font-size:14px;color:var(--muted)}
+
+/* Timeline */
+.timeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:6px}
+.step{position:relative;padding:28px 12px 0 0}
+.step::before{content:"";position:absolute;top:9px;left:0;right:0;height:3px;background:var(--line)}
+.step::after{content:"";position:absolute;top:2px;left:0;width:17px;height:17px;border-radius:50%;background:var(--surface);border:3px solid var(--teal)}
+.step.gold::after{border-color:var(--gold);background:var(--gold)}
+.step .when{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.step p{font-size:14px;color:var(--muted);margin:4px 0 0}
+
+/* Review */
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.metric{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:8px}
+.metric b{display:block}
+.metric span{font-size:13px;color:var(--muted)}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--teal)}
+.decisions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.dec{padding:14px;border-radius:8px;border-left:5px solid}
+.dec.go{border-color:var(--sage);background:rgba(143,179,154,.16)}
+.dec.tune{border-color:var(--gold);background:var(--gold-soft)}
+.dec.stop{border-color:#C8645A;background:rgba(200,100,90,.12)}
+.dec p{font-size:14px;margin:6px 0 0;color:var(--muted)}
+
+/* Approval */
+.approve{background:var(--band);color:var(--band-ink);border-radius:10px;padding:26px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:center}
+.approve p{color:var(--band-muted);margin:10px 0 0}
+.approve ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.approve li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid rgba(255,255,255,.14);padding-bottom:8px}
+.approve li b{color:var(--gold)}
+.foot{font-size:13px;color:var(--muted);padding-bottom:32px}
+
+/* Presentation mode */
+.pnav{display:none}
+body.present .band,body.present .toolbar .hide-present{display:none}
+body.present main > section{display:none}
+body.present main > section.active{display:block;min-height:70vh}
+body.present .pnav{display:flex;position:fixed;left:0;right:0;bottom:0;gap:10px;align-items:center;justify-content:center;
+  background:var(--band);color:#fff;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:5}
+.pnav button{border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;border-radius:8px;padding:8px 14px;font:600 14px var(--body);cursor:pointer}
+.pnav .count{font-family:var(--mono);font-size:13px;min-width:70px;text-align:center}
+body.present main{padding-bottom:90px}
+body.present .panel{padding:32px}
+body.present h2{font-size:28px}
+
+@media (max-width:900px){
+  .band .wrap,.planner,.approve,.grid2{grid-template-columns:minmax(0,1fr)}
+  .kpis,.objs,.timeline{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .metrics,.decisions{grid-template-columns:minmax(0,1fr)}
+  .timeline{row-gap:20px}
+}
+@media (max-width:480px){
+  .kpis,.objs,.timeline,.out{grid-template-columns:minmax(0,1fr)}
+  .band h1{font-size:27px}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">Prowesstics · Marketing Team · Budget Proposal</span>
+      <h1>LinkedIn Brand Awareness Trial, US Market</h1>
+      <p>A two-week paid trial to lift Prowesstics brand awareness and visibility with a US audience of 2.2 million+ LinkedIn members, then decide next steps on real results.</p>
+      <div class="meta">
+        <span class="chip">For: Jerson A, Head of Finance &amp; Compliance</span>
+        <span class="chip">Herwin Rayen, CEO</span>
+        <span class="chip gold">Approval requested</span>
+      </div>
+    </div>
+    <div class="ask">
+      <div class="eyebrow" style="color:var(--gold)">Total budget, 2 weeks</div>
+      <div class="big num" data-money="budget">₹13,500</div>
+      <div class="sub num"><span data-alt="budget">≈ US$140</span> · <span data-money="daily">₹964</span> per day for 14 days</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="toolbar">
+    <div class="seg" role="group" aria-label="Currency">
+      <button id="cur-inr" aria-pressed="true" data-cur="INR">₹ INR</button>
+      <button id="cur-usd" aria-pressed="false" data-cur="USD">US$ USD</button>
+    </div>
+    <button class="btn" id="present-btn">Present</button>
+  </div>
+
+  <main>
+    <!-- 1 KPIs -->
+    <section class="panel active" data-slide="Forecast at a glance">
+      <div class="panel-head">
+        <div><span class="eyebrow">Forecast at a glance</span><h2>What the 2-week trial buys</h2></div>
+        <span class="muted">Projection at LinkedIn's minimum daily budget</span>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><div class="label">Target audience</div><div class="value num">2.2M+</div><div class="note">US member accounts</div></div>
+        <div class="kpi hl"><div class="label">Projected reach, 2 weeks</div><div class="value num">20,000</div><div class="note">Member accounts</div></div>
+        <div class="kpi"><div class="label">Total spend, 2 weeks</div><div class="value num" data-money="budget">₹13,500</div><div class="note" data-money-suffix="daily"> per day</div></div>
+        <div class="kpi"><div class="label">Cost per 1,000 reached</div><div class="value num" data-money="cpm">₹675</div><div class="note">Projected CPM</div></div>
+      </div>
+    </section>
+
+    <!-- 2 Week comparison -->
+    <section class="panel" data-slide="1 week vs 2 weeks">
+      <div class="panel-head">
+        <div><span class="eyebrow">1 week vs 2 weeks</span><h2>Doubling the run doubles the reach</h2></div>
+        <span class="muted">Same daily budget and performance in both weeks</span>
+      </div>
+      <div class="grid2">
+        <div>
+          <h3>Projected reach, member accounts</h3>
+          <div id="reach-chart"></div>
+          <div class="legend"><span><i style="background:var(--teal)"></i>1 week</span><span><i style="background:var(--gold)"></i>2-week trial</span></div>
+        </div>
+        <div>
+          <h3>Cumulative spend</h3>
+          <div id="spend-chart"></div>
+          <div class="legend"><span><i style="background:var(--teal)"></i>Spend to date</span><span><i style="background:var(--gold)"></i>Total budget</span></div>
+        </div>
+      </div>
+      <div class="tbl-wrap" style="margin-top:20px">
+        <table class="num">
+          <thead><tr><th>Metric</th><th>1 week</th><th>2-week trial</th></tr></thead>
+          <tbody>
+            <tr><td>Daily budget</td><td data-money="daily">₹964</td><td data-money="daily">₹964</td></tr>
+            <tr><td>Spend</td><td data-money="spend1">₹6,750</td><td data-money="budget">₹13,500</td></tr>
+            <tr><td>Projected reach</td><td>10,000</td><td>20,000</td></tr>
+            <tr><td>Cost per 1,000 reached</td><td data-money="cpm">₹675</td><td data-money="cpm">₹675</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3 Planner -->
+    <section class="panel" data-slide="Budget planner">
+      <div class="panel-head">
+        <div><span class="eyebrow">Budget planner</span><h2>Adjust budget and duration</h2></div>
+        <span class="muted">Scaled from the trial projection</span>
+      </div>
+      <div class="planner">
+        <div>
+          <div class="field">
+            <label for="budget-slider"><span>Total budget</span><span class="num" id="budget-label">₹13,500</span></label>
+            <input type="range" id="budget-slider" min="6750" max="54000" step="250" value="13500">
+          </div>
+          <div class="field">
+            <label for="weeks-slider"><span>Duration</span><span class="num" id="weeks-label">2 weeks</span></label>
+            <input type="range" id="weeks-slider" min="1" max="4" step="1" value="2">
+          </div>
+          <div class="flag" id="planner-flag">Proposed plan: ₹13,500 over 2 weeks.</div>
+        </div>
+        <div class="out">
+          <div class="kpi hl"><div class="label">Projected reach</div><div class="value num" id="p-reach">20,000</div></div>
+          <div class="kpi"><div class="label">Total spend</div><div class="value num" id="p-spend">₹13,500</div></div>
+          <div class="kpi"><div class="label">Daily budget</div><div class="value num" id="p-day">₹964</div></div>
+          <div class="kpi"><div class="label">Cost per 1,000</div><div class="value num" id="p-cpm">₹675</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Objectives -->
+    <section class="panel" data-slide="Objectives">
+      <div class="panel-head">
+        <div><span class="eyebrow">Objectives</span><h2>What we want the trial to achieve</h2></div>
+      </div>
+      <div class="objs">
+        <div class="obj primary"><span class="tag">Primary</span><h3>Brand awareness</h3><p>Put Prowesstics in front of a relevant US audience and build recall.</p></div>
+        <div class="obj"><span class="tag">Supporting</span><h3>Company page visits</h3><p>Turn ad views into visits to the Prowesstics LinkedIn page.</p></div>
+        <div class="obj"><span class="tag">Supporting</span><h3>Engagement</h3><p>Reactions, comments and shares that extend organic reach.</p></div>
+        <div class="obj"><span class="tag">Supporting</span><h3>Follower growth</h3><p>Grow the follower base we can reach again for free.</p></div>
+      </div>
+      <h3 style="margin-top:26px">Trial timeline</h3>
+      <div class="timeline">
+        <div class="step"><span class="when">Day 0</span><h3>Approval and launch</h3><p>Finance sign-off, campaign goes live.</p></div>
+        <div class="step"><span class="when">Week 1</span><h3>Run and monitor</h3><p>Track pacing, CPM and reach daily.</p></div>
+        <div class="step"><span class="when">Week 2</span><h3>Run and optimise</h3><p>Adjust creative and targeting if needed.</p></div>
+        <div class="step gold"><span class="when">After week 2</span><h3>Results review</h3><p>Share results and recommend next steps.</p></div>
+      </div>
+    </section>
+
+    <!-- 5 Review -->
+    <section class="panel" data-slide="Review plan">
+      <div class="panel-head">
+        <div><span class="eyebrow">Review plan</span><h2>How we will judge the trial</h2></div>
+        <span class="muted">Benchmarks come from the projection</span>
+      </div>
+      <div class="metrics">
+        <div class="metric"><span class="dot"></span><div><b>Reach</b><span>Target 20,000 member accounts</span></div></div>
+        <div class="metric"><span class="dot"></span><div><b>Cost per 1,000 reached</b><span data-money-wrap="cpm|Target |">Target ₹675</span></div></div>
+        <div class="metric"><span class="dot"></span><div><b>Actual spend</b><span data-money-wrap="budget|Never above | total">Never above ₹13,500 total</span></div></div>
+        <div class="metric"><span class="dot" style="background:var(--gold)"></span><div><b>Company page visits</b><span>Change vs the 2 weeks before launch</span></div></div>
+        <div class="metric"><span class="dot" style="background:var(--gold)"></span><div><b>Engagement</b><span>Reactions, comments, shares, CTR</span></div></div>
+        <div class="metric"><span class="dot" style="background:var(--gold)"></span><div><b>Follower growth</b><span>Net new followers during the trial</span></div></div>
+      </div>
+      <div class="decisions">
+        <div class="dec go"><h3>Scale</h3><p data-money-wrap="cpm|Reach of 20,000 or more at a CPM of | or less, with a rise in page visits or followers.">Reach of 20,000 or more at a CPM of ₹675 or less, with a rise in page visits or followers.</p></div>
+        <div class="dec tune"><h3>Optimise and re-test</h3><p data-money-wrap="cpm|Reach below 20,000 or a CPM above |.">Reach below 20,000 or a CPM above ₹675.</p></div>
+        <div class="dec stop"><h3>Pause</h3><p>Weak delivery and no lift in visits, engagement or followers.</p></div>
+      </div>
+    </section>
+
+    <!-- 6 Approval -->
+    <section data-slide="Approval">
+      <div class="approve">
+        <div>
+          <span class="eyebrow" style="color:var(--gold)">Approval requested</span>
+          <h2 style="margin-top:6px;font-size:26px">Approve a two-week LinkedIn trial with a total budget of <span data-money="budget">₹13,500</span></h2>
+          <p>This is the minimum viable budget: LinkedIn's minimum daily budget of US$10 run for 14 days. Spend cannot exceed the total. Projections are based on the LinkedIn forecast, and we will bring the actual results back for review before any further spend.</p>
+        </div>
+        <ul class="num">
+          <li><span>Total budget</span><b data-money="budget">₹13,500</b></li>
+          <li><span>Daily budget</span><b data-money="daily">₹964</b></li>
+          <li><span>Duration</span><b>14 days</b></li>
+          <li><span>Projected reach</span><b>20,000</b></li>
+          <li><span>Market</span><b>United States</b></li>
+          <li><span>Next decision</span><b>Results review</b></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <p class="foot">Amounts converted at an indicative rate of US$1 = ₹96.2 as of 15 Oct 2026 and rounded. Projections derived from the LinkedIn Campaign Manager forecast. Prepared by the Prowesstics Marketing Team.</p>
+</div>
+
+<nav class="pnav" aria-label="Presentation">
+  <button id="prev">Previous</button><span class="count" id="count">1 / 6</span><button id="next">Next</button><button id="exit">Exit</button>
+</nav>
+
+<script>
+(function(){
+  var INR_PER_USD = 96.2;
+  var D = { budget:13500, daily:964, spend1:6750, cpm:675 };
+  var MIN_DAILY = 964;              // LinkedIn minimum, US$10 per day
+  var REACH_PER_INR = 20000/13500;  // from the forecast performance
+  var cur = 'INR';
+  try{ var s = localStorage.getItem('li-cur'); if(s==='USD'||s==='INR') cur=s; }catch(e){}
+
+  function fmt(v,c){
+    if(c==='USD'){ var u=v/INR_PER_USD; return 'US$' + (u<100 ? u.toFixed(2).replace(/\.00$/,'') : Math.round(u).toLocaleString('en-US')); }
+    return '₹' + Math.round(v).toLocaleString('en-IN');
+  }
+  function other(c){ return c==='INR'?'USD':'INR'; }
+  function round500(n){ return Math.round(n/500)*500; }
+
+  function render(){
+    document.querySelectorAll('[data-money]').forEach(function(el){ el.textContent = fmt(D[el.dataset.money],cur); });
+    document.querySelectorAll('[data-alt]').forEach(function(el){ el.textContent = '≈ ' + fmt(D[el.dataset.alt],other(cur)); });
+    document.querySelectorAll('[data-money-suffix]').forEach(function(el){ el.textContent = fmt(D[el.dataset.moneySuffix],cur) + ' per day'; });
+    document.querySelectorAll('[data-money-wrap]').forEach(function(el){ var p=el.dataset.moneyWrap.split('|'); el.textContent = p[1] + fmt(D[p[0]],cur) + p[2]; });
+    document.querySelectorAll('.seg button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.cur===cur); });
+    drawSpend(); plan();
+  }
+
+  var NS='http://www.w3.org/2000/svg';
+  function el(n,a,t){ var e=document.createElementNS(NS,n); for(var k in a) e.setAttribute(k,a[k]); if(t!=null) e.textContent=t; return e; }
+
+  function bars(target,rows,max,ticks,tickFmt,valFmt,cap,label){
+    var W=520,H=230,L=96,R=24,T=16,B=36;
+    var svg=el('svg',{viewBox:'0 0 '+W+' '+H,width:'100%',role:'img','aria-label':label});
+    var x=function(v){return L+(W-L-R)*v/max;};
+    ticks.forEach(function(v){
+      svg.appendChild(el('line',{x1:x(v),x2:x(v),y1:T,y2:H-B,stroke:'var(--line)','stroke-width':1}));
+      svg.appendChild(el('text',{x:x(v),y:H-B+20,'text-anchor':'middle','font-size':12,fill:'var(--muted)'},tickFmt(v)));
+    });
+    rows.forEach(function(r,i){
+      var y=T+30+i*80;
+      svg.appendChild(el('text',{x:L-12,y:y+16,'text-anchor':'end','font-size':14,'font-weight':700,fill:'var(--ink)'},r[0]));
+      svg.appendChild(el('rect',{x:x(0),y:y,width:x(r[1])-x(0),height:24,rx:4,fill:r[2]}));
+      svg.appendChild(el('text',{x:x(r[1])+8,y:y+17,'font-size':13,'font-weight':700,fill:'var(--ink)'},valFmt(r[1])));
+    });
+    if(cap){
+      var cx=x(cap);
+      svg.appendChild(el('line',{x1:cx,x2:cx,y1:T,y2:H-B,stroke:'var(--gold)','stroke-width':3}));
+      svg.appendChild(el('text',{x:cx-6,y:T+10,'text-anchor':'end','font-size':12,'font-weight':700,fill:'var(--ink)'},'Budget '+fmt(cap,cur)));
+    }
+    document.getElementById(target).replaceChildren(svg);
+  }
+  function drawReach(){
+    bars('reach-chart',[['1 week',10000,'var(--teal)'],['2 weeks',20000,'var(--gold)']],25000,[0,5000,10000,15000,20000,25000],
+      function(v){return v===0?'0':(v/1000)+'k';},function(v){return v.toLocaleString('en-IN');},null,'Projected reach: 1 week 10,000; 2 weeks 20,000');
+  }
+  function drawSpend(){
+    bars('spend-chart',[['Week 1',6750,'var(--teal)'],['Week 2',13500,'var(--teal)']],18000,[0,4500,9000,13500,18000],
+      function(v){return fmt(v,cur);},function(v){return fmt(v,cur);},13500,'Cumulative spend: week 1 6,750; week 2 13,500 rupees');
+  }
+
+  var bs=document.getElementById('budget-slider'), ws=document.getElementById('weeks-slider');
+  function plan(){
+    var b=+bs.value, w=+ws.value, days=w*7, day=b/days;
+    document.getElementById('budget-label').textContent=fmt(b,cur);
+    document.getElementById('weeks-label').textContent=w+(w===1?' week':' weeks');
+    document.getElementById('p-reach').textContent=round500(b*REACH_PER_INR).toLocaleString('en-IN');
+    document.getElementById('p-spend').textContent=fmt(b,cur);
+    document.getElementById('p-day').textContent=fmt(day,cur);
+    document.getElementById('p-cpm').textContent=fmt(D.cpm,cur);
+    var f=document.getElementById('planner-flag');
+    if(b===13500&&w===2) f.textContent='Proposed plan: '+fmt(13500,cur)+' over 2 weeks.';
+    else if(day<MIN_DAILY-1) f.textContent='Not valid: '+fmt(day,cur)+' per day is below LinkedIn\'s minimum daily budget of '+fmt(MIN_DAILY,cur)+'. Raise the budget to at least '+fmt(MIN_DAILY*days,cur)+'.';
+    else f.textContent='Scenario only. The approval request stays at '+fmt(13500,cur)+' over 2 weeks.';
+  }
+  bs.addEventListener('input',plan); ws.addEventListener('input',plan);
+
+  document.querySelectorAll('.seg button').forEach(function(b){
+    b.addEventListener('click',function(){ cur=b.dataset.cur; try{localStorage.setItem('li-cur',cur);}catch(e){} render(); });
+  });
+
+  var slides=[].slice.call(document.querySelectorAll('main > section')), idx=0;
+  function show(i){ idx=Math.max(0,Math.min(slides.length-1,i)); slides.forEach(function(s,k){s.classList.toggle('active',k===idx);}); document.getElementById('count').textContent=(idx+1)+' / '+slides.length; window.scrollTo(0,0); }
+  document.getElementById('present-btn').addEventListener('click',function(){ var on=document.body.classList.toggle('present'); this.textContent=on?'Exit presentation':'Present'; if(on){show(0); try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(function(){});}catch(e){}} else exit(); });
+  function exit(){ document.body.classList.remove('present'); document.getElementById('present-btn').textContent='Present'; try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(e){} }
+  document.getElementById('prev').addEventListener('click',function(){show(idx-1);});
+  document.getElementById('next').addEventListener('click',function(){show(idx+1);});
+  document.getElementById('exit').addEventListener('click',exit);
+  document.addEventListener('keydown',function(e){
+    if(!document.body.classList.contains('present')) return;
+    if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();show(idx+1);}
+    if(e.key==='ArrowLeft'){show(idx-1);}
+    if(e.key==='Escape'){exit();}
+  });
+
+  drawReach(); render();
+})();
+</script>
+
+</body>
+</html>
