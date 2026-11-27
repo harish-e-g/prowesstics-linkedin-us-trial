@@ -2,431 +2,621 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LinkedIn US Awareness Trial</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
-/* Layout: executive one-screen dashboard (summary band, KPI row, charts, planner, review, approval), plus a slide-by-slide presentation mode */
+/* Fixed 1600x900 presentation stage scaled to the window: top bar, slide deck, docked control rail, slide strip */
 :root{
-  --navy:#0A1F44; --teal:#5BB4BC; --gold:#E8B452; --sage:#8FB39A;
-  --bg:#F3F5F9; --surface:#FFFFFF; --ink:#0A1F44; --muted:#5A6782; --line:#DCE2EC;
-  --band:#0A1F44; --band-ink:#FFFFFF; --band-muted:#B7C3D9;
-  --teal-soft:rgba(91,180,188,.16); --gold-soft:rgba(232,180,82,.18);
-  --display:"Avenir Next","Avenir","Nunito Sans",Calibri,"Segoe UI",sans-serif;
-  --body:Calibri,"Avenir Next","Nunito Sans","Segoe UI",sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --navy:#0A1F44; --teal:#5BB4BC; --teal-d:#2F7F87; --gold:#E8B452; --sage:#8FB39A;
+  --ink:#0A1F44; --muted:#46546F; --line:#DCE2EB; --soft:#F5F7FA; --tint:#EAF5F6; --gold-t:#FCF4E3; --bg:#E4E9F0;
+  --f:"Avenir",sans-serif;
+  color-scheme:light;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#071533; --surface:#0E2550; --ink:#EEF2F9; --muted:#A3B1CC; --line:#1F3A6B;
-  --band:#0E2550; --band-ink:#FFFFFF; --band-muted:#A3B1CC;
-  --teal-soft:rgba(91,180,188,.2); --gold-soft:rgba(232,180,82,.2); color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#071533; --surface:#0E2550; --ink:#EEF2F9; --muted:#A3B1CC; --line:#1F3A6B;
-  --band:#0E2550; --band-ink:#FFFFFF; --band-muted:#A3B1CC;
-  --teal-soft:rgba(91,180,188,.2); --gold-soft:rgba(232,180,82,.2); color-scheme:dark}
-
 *{box-sizing:border-box}
-body{margin:0}
-img{max-width:100%}
-[hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
-.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
-h2{font-size:22px;font-weight:700}
-h3{font-size:16px;font-weight:700}
-.eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
-.muted{color:var(--muted)}
-.num{font-variant-numeric:tabular-nums}
-
-/* Band */
-.band{background:var(--band);color:var(--band-ink)}
-.band .wrap{padding-block:28px 32px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:end}
-.band h1{font-size:34px;font-weight:700;line-height:1.15;margin-top:8px}
-.band p{color:var(--band-muted);margin:12px 0 0;max-width:62ch}
-.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid rgba(255,255,255,.22);color:var(--band-ink)}
-.chip.gold{background:var(--gold);color:#0A1F44;border-color:var(--gold)}
-.ask{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:18px}
-.ask .big{font-family:var(--display);font-size:38px;font-weight:700;color:var(--gold);line-height:1.1}
-.ask .sub{color:var(--band-muted);font-size:14px}
-
-/* Toolbar */
-.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding-block:16px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
-.seg button{border:0;background:transparent;color:var(--ink);font:600 14px var(--body);padding:8px 14px;cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
-:root[data-theme="dark"] .seg button[aria-pressed="true"]{background:var(--teal);color:#0A1F44}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .seg button[aria-pressed="true"]{background:var(--teal);color:#0A1F44}}
-.btn{border:0;border-radius:8px;background:var(--gold);color:#0A1F44;font:700 14px var(--body);padding:9px 16px;cursor:pointer}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--f);font-weight:400}
+button,input{font-family:var(--f);color:var(--ink)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;background:#fff;border-radius:6px;box-shadow:0 12px 40px rgba(10,31,68,.16);
+  transform:translate(-50%,-50%) scale(var(--s,1));display:grid;grid-template-rows:72px minmax(0,1fr) 78px;overflow:hidden}
 
-/* Sections */
-main{display:grid;gap:20px;padding-bottom:40px}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px}
-.panel-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:16px}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+/* Top bar */
+.top{display:flex;align-items:center;gap:18px;padding:0 26px;border-bottom:1px solid var(--line)}
+.top img{height:26px;width:auto}
+.top .ttl{flex:1;min-width:0;border-left:1px solid var(--line);padding-left:18px}
+.top .ttl b{display:block;font-size:17px;font-weight:500}
+.top .ttl span{font-size:13px;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;font-size:14px;font-weight:500;padding:8px 14px;cursor:pointer}
+.seg button + button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--tint);box-shadow:inset 0 -3px 0 var(--teal-d)}
+.btn{border:1px solid var(--line);background:#fff;font-size:14px;font-weight:500;padding:8px 14px;border-radius:8px;cursor:pointer}
+.btn:hover,.seg button:hover{background:var(--soft)}
 
-/* KPIs */
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.kpi{border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
-.kpi .label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.kpi .value{font-family:var(--display);font-size:26px;font-weight:700;margin-top:6px;line-height:1.15}
-.kpi .note{font-size:13px;color:var(--muted);margin-top:4px}
-.kpi.hl{border-color:var(--gold);background:var(--gold-soft)}
+/* Body */
+.body{display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:0}
+.deck{position:relative;overflow:hidden}
+.slide{position:absolute;inset:0;padding:30px 44px 28px;display:flex;flex-direction:column;gap:22px;opacity:0;visibility:hidden;transition:opacity .25s ease}
+.slide.active{opacity:1;visibility:visible}
+.eyebrow{font-size:13px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d)}
+h1{font-size:46px;font-weight:500;line-height:1.12;margin:10px 0 0;text-wrap:balance}
+h2{font-size:32px;font-weight:500;line-height:1.2;margin:4px 0 0;text-wrap:balance}
+.sub{font-size:17px;color:var(--muted);margin:6px 0 0}
+.num,.tile .v,.tbl td{font-variant-numeric:tabular-nums}
 
-/* Compare table */
-.tbl-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
-th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
-thead th:nth-child(3){color:#0A1F44;background:var(--gold)}
-td:nth-child(3){background:var(--gold-soft);font-weight:700}
+/* Rail */
+.rail{border-left:1px solid var(--line);background:var(--soft);padding:16px 22px 14px;display:flex;flex-direction:column;gap:12px;min-height:0;overflow:hidden}
+.rail h3{margin:0 0 2px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500}
+#ctls{display:grid;gap:12px}
+.grp{display:grid;gap:6px}
+.ctl{display:grid;gap:0}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.ctl output{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--teal-d);margin:3px 0 0;height:18px;cursor:pointer}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.presets button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 4px;font-size:13px;font-weight:500;cursor:pointer}
+.presets button.on{border-color:var(--gold);background:var(--gold-t)}
+.scnhead{display:flex;justify-content:space-between;align-items:baseline}
+.link{border:0;background:none;padding:0;font-size:13px;color:var(--teal-d);text-decoration:underline;cursor:pointer}
+.rates{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rates label{font-size:12px;color:var(--muted);display:grid;gap:3px}
+.rates input{font-size:14px;font-weight:500;padding:5px 8px;border:1px solid var(--line);border-radius:6px;width:100%;background:#fff}
+.fine{font-size:12px;color:var(--muted);margin:auto 0 0;line-height:1.45}
 
-/* Charts */
-svg text{font-family:var(--body)}
-.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:10px}
+/* Strip */
+.strip{position:relative;display:flex;align-items:center;gap:10px;padding:0 18px;border-top:1px solid var(--line)}
+.prog{position:absolute;left:0;top:-2px;height:3px;background:var(--teal-d);transition:width .25s ease}
+.thumbs{display:flex;gap:6px;flex:1;min-width:0}
+.thumbs button{flex:1;min-width:0;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 9px;text-align:left;cursor:pointer;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thumbs button b{display:block;font-weight:500;color:var(--ink);font-size:13px}
+.thumbs button[aria-current="true"]{border-color:var(--teal-d);background:var(--tint)}
+.nav{flex:none;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;line-height:1;cursor:pointer}
+.nav:disabled{opacity:.35;cursor:default}
+.counter{flex:none;font-size:14px;color:var(--muted);min-width:58px;text-align:center;font-variant-numeric:tabular-nums}
+
+/* Slide 1 */
+.ask{display:grid;grid-template-columns:1.2fr 1fr;gap:44px;flex:1;align-items:center}
+.lead{font-size:19px;color:var(--muted);line-height:1.55;max-width:56ch;margin:18px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chips span{border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:14px}
+.chips span.g{border-color:var(--gold);background:var(--gold-t);font-weight:500}
+.askcard{border:1px solid var(--gold);background:var(--gold-t);border-radius:14px;padding:28px 30px}
+.askcard .big{font-size:66px;font-weight:500;line-height:1.05;margin-top:8px;font-variant-numeric:tabular-nums}
+.fx3{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.fx3 span{font-size:14px;border:1px solid rgba(10,31,68,.15);border-radius:6px;padding:3px 9px;background:#fff;font-variant-numeric:tabular-nums}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:18px 24px;margin-top:24px;padding-top:20px;border-top:1px solid rgba(10,31,68,.14)}
+.kv .k{font-size:13px;color:var(--muted)}
+.kv .vv{font-size:26px;font-weight:500;margin-top:2px;font-variant-numeric:tabular-nums}
+
+/* Tiles */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:18px 18px 16px;min-width:0}
+.tile .l{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.tile .v{font-size:36px;font-weight:500;margin-top:8px;line-height:1.1;white-space:nowrap}
+.tile .n{font-size:14px;color:var(--muted);margin-top:6px}
+.tile.hl{border-color:var(--gold);background:var(--gold-t)}
+.tile.tq{border-color:var(--teal);background:var(--tint)}
+.tiles.fill{flex:1;grid-auto-rows:1fr}
+.tiles.fill .tile{display:flex;flex-direction:column;justify-content:center;padding:22px 24px}
+.tiles.fill .tile .v{font-size:44px}
+.grow{flex:1;min-height:0}
+.note{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;margin-top:auto}
+
+/* Charts and tables */
+.split{display:grid;grid-template-columns:1.5fr 1fr;gap:28px;flex:1;min-height:0}
+.chart{min-height:0;display:flex;flex-direction:column;gap:8px}
+.chart svg{flex:1;min-height:0;width:100%;height:100%;display:block}
+svg text{font-family:var(--f)}
+.legend{display:flex;gap:18px;font-size:13px;color:var(--muted)}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th,.tbl td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+.tbl th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.tbl td.r,.tbl th.r{text-align:right}
+.tbl tr.tot td{font-weight:500;border-top:2px solid var(--ink)}
+.scn th.cur,.scn td.cur{background:var(--gold-t)}
+.scn th,.scn td{padding:13px 14px;font-size:17px}
+.scn th{font-size:12px}
+.scn td:first-child{color:var(--muted)}
+.scn th{vertical-align:middle}
+.apply{display:block;margin-top:6px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 10px;font-size:12px;font-weight:500;cursor:pointer;letter-spacing:0;text-transform:none}
+.apply.on{border-color:var(--gold);background:var(--gold-t)}
 
-/* Planner */
-.planner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
-.field label{display:flex;justify-content:space-between;font-weight:700;font-size:15px}
-.field + .field{margin-top:18px}
-input[type=range]{width:100%;accent-color:var(--teal);margin-top:8px}
-.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.out .kpi .value{font-size:22px}
-.flag{font-size:13px;margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--teal-soft)}
+/* Funnel */
+.funnel{display:grid;grid-template-columns:1fr 84px 1fr 84px 1fr 84px 1fr 84px 1fr;align-items:center}
+.fs{border:1px solid var(--line);border-radius:10px;padding:34px 14px;text-align:center;min-width:0}
+.fs .l{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.fs .v{font-size:38px;font-weight:500;margin-top:8px;font-variant-numeric:tabular-nums}
+.fs.first{border-color:var(--teal);background:var(--tint)}
+.fs.last{border-color:var(--gold);background:var(--gold-t)}
+.fc{text-align:center;font-size:13px;color:var(--muted);position:relative;padding-bottom:16px}
+.fc b{display:block;font-size:16px;color:var(--ink);font-weight:500}
+.fc::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:2px;background:var(--teal-d)}
+.fc::before{content:"";position:absolute;right:10px;bottom:0;border:5px solid transparent;border-left:8px solid var(--teal-d);border-right:0}
+.tiles3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tiles3 .tile{display:flex;flex-direction:column;justify-content:center;padding:22px 24px}
+.tiles3 .tile .v{font-size:44px}
 
-/* Objectives */
-.objs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+/* Objectives, timeline */
+.objs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
 .obj{border-top:4px solid var(--teal);padding:14px 4px 0}
-.obj.primary{border-top-color:var(--gold)}
-.obj .tag{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.obj h3{margin-top:4px}
-.obj p{margin:6px 0 0;font-size:14px;color:var(--muted)}
-
-/* Timeline */
-.timeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:6px}
-.step{position:relative;padding:28px 12px 0 0}
+.obj.p{border-top-color:var(--gold)}
+.obj .tag{font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.obj h3,.step h3,.dec h3,.metric b{font-size:18px;font-weight:500;margin:6px 0 0}
+.obj p,.step p,.dec p{font-size:15px;color:var(--muted);margin:6px 0 0;line-height:1.45}
+.tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.step{position:relative;padding:30px 18px 0 0}
 .step::before{content:"";position:absolute;top:9px;left:0;right:0;height:3px;background:var(--line)}
-.step::after{content:"";position:absolute;top:2px;left:0;width:17px;height:17px;border-radius:50%;background:var(--surface);border:3px solid var(--teal)}
-.step.gold::after{border-color:var(--gold);background:var(--gold)}
-.step .when{font-family:var(--mono);font-size:12px;color:var(--muted)}
-.step p{font-size:14px;color:var(--muted);margin:4px 0 0}
+.step::after{content:"";position:absolute;top:1px;left:0;width:19px;height:19px;border-radius:50%;background:#fff;border:3px solid var(--teal-d)}
+.step.g::after{border-color:var(--gold);background:var(--gold)}
+.step .when{font-size:13px;font-weight:500;color:var(--teal-d);font-variant-numeric:tabular-nums}
 
 /* Review */
-.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.metric{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:8px}
-.metric b{display:block}
-.metric span{font-size:13px;color:var(--muted)}
-.dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--teal)}
-.decisions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
-.dec{padding:14px;border-radius:8px;border-left:5px solid}
-.dec.go{border-color:var(--sage);background:rgba(143,179,154,.16)}
-.dec.tune{border-color:var(--gold);background:var(--gold-soft)}
-.dec.stop{border-color:#C8645A;background:rgba(200,100,90,.12)}
-.dec p{font-size:14px;margin:6px 0 0;color:var(--muted)}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.metric{display:flex;gap:12px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:10px}
+.metric b{display:block;margin:0;font-size:16px}
+.metric span{font-size:14px;color:var(--muted)}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--teal-d)}
+.dot.g{background:var(--gold)}
+.decs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.dec{padding:18px;border-radius:10px;border:1px solid var(--line);border-left:6px solid}
+.dec.go{border-left-color:var(--sage)}
+.dec.tune{border-left-color:var(--gold)}
+.dec.stop{border-left-color:#C8645A}
 
 /* Approval */
-.approve{background:var(--band);color:var(--band-ink);border-radius:10px;padding:26px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:center}
-.approve p{color:var(--band-muted);margin:10px 0 0}
-.approve ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
-.approve li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid rgba(255,255,255,.14);padding-bottom:8px}
-.approve li b{color:var(--gold)}
-.foot{font-size:13px;color:var(--muted);padding-bottom:32px}
+.appr{display:grid;grid-template-columns:1.3fr 1fr;gap:40px;flex:1;align-items:center}
+.appr .state{font-size:40px;font-weight:500;line-height:1.2;margin:10px 0 0;text-wrap:balance}
+.appr p{font-size:17px;color:var(--muted);line-height:1.55;margin:18px 0 0;max-width:58ch}
+.appr ul{list-style:none;margin:0;padding:24px 28px;border:1px solid var(--gold);background:var(--gold-t);border-radius:14px;display:grid;gap:12px}
+.appr li{display:flex;justify-content:space-between;gap:16px;font-size:17px;border-bottom:1px solid rgba(10,31,68,.12);padding-bottom:12px}
+.appr li:last-child{border-bottom:0;padding-bottom:0}
+.appr li b{font-weight:500;font-variant-numeric:tabular-nums}
 
-/* Presentation mode */
-.pnav{display:none}
-body.present .band,body.present .toolbar .hide-present{display:none}
-body.present main > section{display:none}
-body.present main > section.active{display:block;min-height:70vh}
-body.present .pnav{display:flex;position:fixed;left:0;right:0;bottom:0;gap:10px;align-items:center;justify-content:center;
-  background:var(--band);color:#fff;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:5}
-.pnav button{border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;border-radius:8px;padding:8px 14px;font:600 14px var(--body);cursor:pointer}
-.pnav .count{font-family:var(--mono);font-size:13px;min-width:70px;text-align:center}
-body.present main{padding-bottom:90px}
-body.present .panel{padding:32px}
-body.present h2{font-size:28px}
-
-@media (max-width:900px){
-  .band .wrap,.planner,.approve,.grid2{grid-template-columns:minmax(0,1fr)}
-  .kpis,.objs,.timeline{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .metrics,.decisions{grid-template-columns:minmax(0,1fr)}
-  .timeline{row-gap:20px}
-}
-@media (max-width:480px){
-  .kpis,.objs,.timeline,.out{grid-template-columns:minmax(0,1fr)}
-  .band h1{font-size:27px}
-}
-@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+.spread{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;gap:28px}
+.spread .obj h3,.spread .step h3,.spread .dec h3{font-size:21px}
+.spread .obj p,.spread .step p,.spread .dec p{font-size:16px}
+.spread .obj{padding-top:20px}
+.spread .metric{padding:22px 22px}
+.spread .metric b{font-size:19px}
+.spread .metric span{font-size:16px}
+.spread .dec{padding:26px 24px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;border:1px solid var(--teal-d);color:var(--ink);padding:10px 16px;border-radius:8px;font-size:14px;box-shadow:0 6px 20px rgba(10,31,68,.15);z-index:9;max-width:90vw}
+.toast input{margin-top:6px;width:min(520px,80vw);font-size:13px;padding:5px 7px;border:1px solid var(--line);border-radius:6px}
+@media (prefers-reduced-motion: reduce){.slide,.prog{transition:none}}
 </style>
 </head>
 <body>
-<header class="band">
-  <div class="wrap">
-    <div>
-      <span class="eyebrow">Prowesstics · Marketing Team · Budget Proposal</span>
-      <h1>LinkedIn Brand Awareness Trial, US Market</h1>
-      <p>A two-week paid trial to lift Prowesstics brand awareness and visibility with a US audience of 2.2 million+ LinkedIn members, then decide next steps on real results.</p>
-      <div class="meta">
-        <span class="chip">For: Jerson A, Head of Finance &amp; Compliance</span>
-        <span class="chip">Herwin Rayen, CEO</span>
-        <span class="chip gold">Approval requested</span>
-      </div>
+<div id="stage">
+  <header class="top">
+    <img src="https://www.prowesstics.com/static/assets/images/brands/prowesstics-logo.png" alt="Prowesstics" onerror="this.hidden=true">
+    <div class="ttl"><b>LinkedIn Brand Awareness Trial, US Market</b><span>Marketing Team proposal for Jerson A and Herwin Rayen</span></div>
+    <div class="seg" id="cur" role="group" aria-label="Currency">
+      <button data-c="INR">₹ INR</button><button data-c="USD">US$ USD</button><button data-c="SGD">S$ SGD</button>
     </div>
-    <div class="ask">
-      <div class="eyebrow" style="color:var(--gold)">Total budget, 2 weeks</div>
-      <div class="big num" data-money="budget">₹13,500</div>
-      <div class="sub num"><span data-alt="budget">≈ US$140</span> · <span data-money="daily">₹964</span> per day for 14 days</div>
-    </div>
-  </div>
-</header>
+    <button class="btn" id="copy">Copy scenario link</button>
+    <button class="btn" id="fs">Full screen</button>
+  </header>
 
-<div class="wrap">
-  <div class="toolbar">
-    <div class="seg" role="group" aria-label="Currency">
-      <button id="cur-inr" aria-pressed="true" data-cur="INR">₹ INR</button>
-      <button id="cur-usd" aria-pressed="false" data-cur="USD">US$ USD</button>
-    </div>
-    <button class="btn" id="present-btn">Present</button>
-  </div>
+  <div class="body">
+    <main class="deck" id="deck">
 
-  <main>
-    <!-- 1 KPIs -->
-    <section class="panel active" data-slide="Forecast at a glance">
-      <div class="panel-head">
-        <div><span class="eyebrow">Forecast at a glance</span><h2>What the 2-week trial buys</h2></div>
-        <span class="muted">Projection at LinkedIn's minimum daily budget</span>
-      </div>
-      <div class="kpis">
-        <div class="kpi"><div class="label">Target audience</div><div class="value num">2.2M+</div><div class="note">US member accounts</div></div>
-        <div class="kpi hl"><div class="label">Projected reach, 2 weeks</div><div class="value num">20,000</div><div class="note">Member accounts</div></div>
-        <div class="kpi"><div class="label">Total spend, 2 weeks</div><div class="value num" data-money="budget">₹13,500</div><div class="note" data-money-suffix="daily"> per day</div></div>
-        <div class="kpi"><div class="label">Cost per 1,000 reached</div><div class="value num" data-money="cpm">₹675</div><div class="note">Projected CPM</div></div>
-      </div>
-    </section>
-
-    <!-- 2 Week comparison -->
-    <section class="panel" data-slide="1 week vs 2 weeks">
-      <div class="panel-head">
-        <div><span class="eyebrow">1 week vs 2 weeks</span><h2>Doubling the run doubles the reach</h2></div>
-        <span class="muted">Same daily budget and performance in both weeks</span>
-      </div>
-      <div class="grid2">
-        <div>
-          <h3>Projected reach, member accounts</h3>
-          <div id="reach-chart"></div>
-          <div class="legend"><span><i style="background:var(--teal)"></i>1 week</span><span><i style="background:var(--gold)"></i>2-week trial</span></div>
-        </div>
-        <div>
-          <h3>Cumulative spend</h3>
-          <div id="spend-chart"></div>
-          <div class="legend"><span><i style="background:var(--teal)"></i>Spend to date</span><span><i style="background:var(--gold)"></i>Total budget</span></div>
-        </div>
-      </div>
-      <div class="tbl-wrap" style="margin-top:20px">
-        <table class="num">
-          <thead><tr><th>Metric</th><th>1 week</th><th>2-week trial</th></tr></thead>
-          <tbody>
-            <tr><td>Daily budget</td><td data-money="daily">₹964</td><td data-money="daily">₹964</td></tr>
-            <tr><td>Spend</td><td data-money="spend1">₹6,750</td><td data-money="budget">₹13,500</td></tr>
-            <tr><td>Projected reach</td><td>10,000</td><td>20,000</td></tr>
-            <tr><td>Cost per 1,000 reached</td><td data-money="cpm">₹675</td><td data-money="cpm">₹675</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- 3 Planner -->
-    <section class="panel" data-slide="Budget planner">
-      <div class="panel-head">
-        <div><span class="eyebrow">Budget planner</span><h2>Adjust budget and duration</h2></div>
-        <span class="muted">Scaled from the trial projection</span>
-      </div>
-      <div class="planner">
-        <div>
-          <div class="field">
-            <label for="budget-slider"><span>Total budget</span><span class="num" id="budget-label">₹13,500</span></label>
-            <input type="range" id="budget-slider" min="6750" max="54000" step="250" value="13500">
+      <section class="slide" data-t="The ask">
+        <div class="ask">
+          <div>
+            <div class="eyebrow">Budget proposal · Brand awareness</div>
+            <h1>LinkedIn Brand Awareness Trial, US Market</h1>
+            <p class="lead">A <span data-v="daysN"></span>-day paid trial to lift Prowesstics brand awareness and visibility with a US audience of 2.2 million+ LinkedIn members, then decide next steps on real results.</p>
+            <div class="chips"><span>For: Jerson A, Head of Finance &amp; Compliance</span><span>Herwin Rayen, CEO</span><span class="g">Approval requested</span></div>
           </div>
-          <div class="field">
-            <label for="weeks-slider"><span>Duration</span><span class="num" id="weeks-label">2 weeks</span></label>
-            <input type="range" id="weeks-slider" min="1" max="4" step="1" value="2">
+          <div class="askcard">
+            <div class="eyebrow">Total budget</div>
+            <div class="big" data-v="spend"></div>
+            <div class="fx3"><span data-v="spendINR"></span><span data-v="spendUSD"></span><span data-v="spendSGD"></span></div>
+            <div class="kv">
+              <div><div class="k">Daily budget</div><div class="vv" data-v="daily"></div></div>
+              <div><div class="k">Duration</div><div class="vv" data-v="days"></div></div>
+              <div><div class="k">Projected reach</div><div class="vv" data-v="reach"></div></div>
+              <div><div class="k">Cost per 1,000 reached</div><div class="vv" data-v="cpm"></div></div>
+            </div>
           </div>
-          <div class="flag" id="planner-flag">Proposed plan: ₹13,500 over 2 weeks.</div>
         </div>
-        <div class="out">
-          <div class="kpi hl"><div class="label">Projected reach</div><div class="value num" id="p-reach">20,000</div></div>
-          <div class="kpi"><div class="label">Total spend</div><div class="value num" id="p-spend">₹13,500</div></div>
-          <div class="kpi"><div class="label">Daily budget</div><div class="value num" id="p-day">₹964</div></div>
-          <div class="kpi"><div class="label">Cost per 1,000</div><div class="value num" id="p-cpm">₹675</div></div>
+      </section>
+
+      <section class="slide" data-t="Forecast">
+        <div><div class="eyebrow">Forecast at a glance</div><h2>What the trial buys</h2><p class="sub">Every figure updates from the controls on the right.</p></div>
+        <div class="tiles fill">
+          <div class="tile hl"><div class="l">Total budget</div><div class="v" data-v="spend"></div><div class="n"><span data-v="daily"></span> per day</div></div>
+          <div class="tile"><div class="l">Duration</div><div class="v" data-v="days"></div><div class="n" data-v="weeks"></div></div>
+          <div class="tile tq"><div class="l">Projected reach</div><div class="v" data-v="reach"></div><div class="n">US member accounts</div></div>
+          <div class="tile"><div class="l">Cost per 1,000 reached</div><div class="v" data-v="cpm"></div><div class="n">Delivery assumption</div></div>
+          <div class="tile"><div class="l">Impressions</div><div class="v" data-v="impr"></div><div class="n"><span data-v="freq"></span> views per account</div></div>
+          <div class="tile"><div class="l">Engagements</div><div class="v" data-v="eng"></div><div class="n"><span data-v="er"></span> engagement rate</div></div>
+          <div class="tile"><div class="l">Page visits</div><div class="v" data-v="visits"></div><div class="n"><span data-v="ctr"></span> click-through, <span data-v="vr"></span> visit</div></div>
+          <div class="tile hl"><div class="l">New followers</div><div class="v" data-v="foll"></div><div class="n"><span data-v="fr"></span> of visitors follow</div></div>
+        </div>
+        <div class="note">Audience: 2.2M+ US LinkedIn members. Reach is capped at the audience size. Rates: <span data-v="rate"></span>.</div>
+      </section>
+
+      <section class="slide" data-t="Week by week">
+        <div><div class="eyebrow">Projection over time</div><h2>Week-by-week build-up</h2><p class="sub">Assumes even daily delivery across <span data-v="days"></span>.</p></div>
+        <div class="split">
+          <div class="chart"><div id="c-week" style="flex:1;min-height:0;display:flex"></div>
+            <div class="legend"><span><i style="background:var(--teal)"></i>Reach added that week</span><span><i style="background:var(--navy)"></i>Cumulative reach</span></div></div>
+          <div><table class="tbl" id="t-week"></table></div>
+        </div>
+      </section>
+
+      <section class="slide" data-t="Funnel">
+        <div><div class="eyebrow">Engagement funnel</div><h2>From reach to new followers</h2><p class="sub">Adjust the engagement rates on the right to test the assumptions.</p></div>
+        <div class="funnel">
+          <div class="fs first"><div class="l">Reach</div><div class="v" data-v="reach"></div></div>
+          <div class="fc"><b data-v="freq"></b>views each</div>
+          <div class="fs"><div class="l">Impressions</div><div class="v" data-v="impr"></div></div>
+          <div class="fc"><b data-v="ctr"></b>click through</div>
+          <div class="fs"><div class="l">Clicks</div><div class="v" data-v="clicks"></div></div>
+          <div class="fc"><b data-v="vr"></b>visit page</div>
+          <div class="fs"><div class="l">Page visits</div><div class="v" data-v="visits"></div></div>
+          <div class="fc"><b data-v="fr"></b>follow</div>
+          <div class="fs last"><div class="l">New followers</div><div class="v" data-v="foll"></div></div>
+        </div>
+        <div class="tiles3 grow">
+          <div class="tile"><div class="l">Engagements</div><div class="v" data-v="eng"></div><div class="n">Reactions, comments, shares at <span data-v="er"></span></div></div>
+          <div class="tile"><div class="l">Cost per page visit</div><div class="v" data-v="cpv"></div><div class="n">Total budget divided by page visits</div></div>
+          <div class="tile hl"><div class="l">Cost per new follower</div><div class="v" data-v="cpf"></div><div class="n">Total budget divided by new followers</div></div>
+        </div>
+        <div class="note">Engagement rates are planning assumptions, not LinkedIn forecast figures. The trial will replace them with actuals.</div>
+      </section>
+
+      <section class="slide" data-t="Duration">
+        <div><div class="eyebrow">Duration options</div><h2>Reach at your daily budget</h2><p class="sub">Every bar keeps the daily budget at <span data-v="daily"></span>. The gold bar is the current scenario.</p></div>
+        <div class="chart" style="flex:1"><div id="c-dur" style="flex:1;min-height:0;display:flex"></div></div>
+      </section>
+
+      <section class="slide" data-t="Scenarios">
+        <div><div class="eyebrow">Scenarios</div><h2>Compare budget options</h2><p class="sub">Apply a preset, or keep your own numbers in the last column.</p></div>
+        <table class="tbl scn" id="t-scn"></table>
+        <div class="note">Presets change only daily budget and duration. CPM, engagement rates and exchange rates stay as set on the right.</div>
+      </section>
+
+      <section class="slide" data-t="Objectives">
+        <div><div class="eyebrow">Objectives</div><h2>What the trial should achieve</h2></div>
+        <div class="spread"><div class="objs">
+          <div class="obj p"><span class="tag">Primary</span><h3>Brand awareness</h3><p>Put Prowesstics in front of a relevant US audience and build recall.</p></div>
+          <div class="obj"><span class="tag">Supporting</span><h3>Company page visits</h3><p>Turn ad views into visits to the Prowesstics LinkedIn page.</p></div>
+          <div class="obj"><span class="tag">Supporting</span><h3>Engagement</h3><p>Reactions, comments and shares that extend organic reach.</p></div>
+          <div class="obj"><span class="tag">Supporting</span><h3>Follower growth</h3><p>Grow a follower base we can reach again at no cost.</p></div>
+        </div>
+        <div><div class="eyebrow" style="margin:8px 0 18px">Trial timeline</div>
+          <div class="tl">
+            <div class="step"><span class="when">Day 1</span><h3>Approval and launch</h3><p>Finance sign-off, campaign goes live.</p></div>
+            <div class="step"><span class="when" data-v="mid"></span><h3>Mid-point check</h3><p>Review pacing, CPM and reach; adjust creative if needed.</p></div>
+            <div class="step"><span class="when" data-v="end"></span><h3>Campaign ends</h3><p>Spend stops at the approved total.</p></div>
+            <div class="step g"><span class="when" data-v="rev"></span><h3>Results review</h3><p>Actuals against this plan, with a recommendation.</p></div>
+          </div>
+        </div>
+        </div>
+      </section>
+
+      <section class="slide" data-t="Review plan">
+        <div><div class="eyebrow">Review plan</div><h2>How we will judge the trial</h2><p class="sub">Targets come from the current scenario.</p></div>
+        <div class="spread"><div class="metrics">
+          <div class="metric"><span class="dot"></span><div><b>Reach</b><span>Target <span data-v="reach"></span> accounts</span></div></div>
+          <div class="metric"><span class="dot"></span><div><b>Cost per 1,000 reached</b><span>Target <span data-v="cpm"></span> or less</span></div></div>
+          <div class="metric"><span class="dot"></span><div><b>Actual spend</b><span>Never above <span data-v="spend"></span></span></div></div>
+          <div class="metric"><span class="dot g"></span><div><b>Page visits</b><span>Target <span data-v="visits"></span></span></div></div>
+          <div class="metric"><span class="dot g"></span><div><b>Engagements</b><span>Target <span data-v="eng"></span></span></div></div>
+          <div class="metric"><span class="dot g"></span><div><b>New followers</b><span>Target <span data-v="foll"></span></span></div></div>
+        </div>
+        <div class="decs">
+          <div class="dec go"><h3>Scale</h3><p>Reach of <span data-v="reach"></span> or more at <span data-v="cpm"></span> per 1,000 or less, with page visits or followers on target.</p></div>
+          <div class="dec tune"><h3>Optimise and re-test</h3><p>Reach below <span data-v="reach"></span> or cost above <span data-v="cpm"></span> per 1,000.</p></div>
+          <div class="dec stop"><h3>Pause</h3><p>Reach below <span data-v="halfReach"></span> and no lift in visits, engagement or followers.</p></div>
+        </div>
+        </div>
+      </section>
+
+      <section class="slide" data-t="Approval">
+        <div class="appr">
+          <div>
+            <div class="eyebrow">Approval requested</div>
+            <div class="state">Approve a <span data-v="daysN"></span>-day LinkedIn trial with a total budget of <span data-v="spend"></span></div>
+            <p>Spend cannot exceed the approved total. Projections scale LinkedIn's Campaign Manager forecast, and we will bring the actual results back for review before any further spend.</p>
+          </div>
+          <ul>
+            <li><span>Total budget</span><b data-v="spend"></b></li>
+            <li><span>Equivalent</span><b><span data-v="altA"></span> · <span data-v="altB"></span></b></li>
+            <li><span>Daily budget</span><b data-v="daily"></b></li>
+            <li><span>Duration</span><b data-v="days"></b></li>
+            <li><span>Projected reach</span><b data-v="reach"></b></li>
+            <li><span>Market</span><b>United States</b></li>
+            <li><span>Next decision</span><b data-v="rev"></b></li>
+          </ul>
+        </div>
+      </section>
+
+    </main>
+
+    <aside class="rail" aria-label="Adjust metrics">
+      <div class="grp">
+        <div class="scnhead"><h3>Scenario</h3><button class="link" id="reset">Reset to proposal</button></div>
+        <div class="presets" id="presets"><button data-p="min">Minimum</button><button data-p="rec">Recommended</button><button data-p="agg">Aggressive</button></div>
+      </div>
+      <div id="ctls"></div>
+      <div class="grp">
+        <h3>Exchange rates</h3>
+        <div class="rates">
+          <label for="r-inr">₹ per US$1<input id="r-inr" type="number" step="0.01" min="1"></label>
+          <label for="r-sgd">S$ per US$1<input id="r-sgd" type="number" step="0.001" min="0.1"></label>
         </div>
       </div>
-    </section>
+      <p class="fine">Spend and reach scale the LinkedIn Campaign Manager forecast. LinkedIn's minimum daily budget is US$10. Engagement rates are adjustable assumptions.</p>
+    </aside>
+  </div>
 
-    <!-- 4 Objectives -->
-    <section class="panel" data-slide="Objectives">
-      <div class="panel-head">
-        <div><span class="eyebrow">Objectives</span><h2>What we want the trial to achieve</h2></div>
-      </div>
-      <div class="objs">
-        <div class="obj primary"><span class="tag">Primary</span><h3>Brand awareness</h3><p>Put Prowesstics in front of a relevant US audience and build recall.</p></div>
-        <div class="obj"><span class="tag">Supporting</span><h3>Company page visits</h3><p>Turn ad views into visits to the Prowesstics LinkedIn page.</p></div>
-        <div class="obj"><span class="tag">Supporting</span><h3>Engagement</h3><p>Reactions, comments and shares that extend organic reach.</p></div>
-        <div class="obj"><span class="tag">Supporting</span><h3>Follower growth</h3><p>Grow the follower base we can reach again for free.</p></div>
-      </div>
-      <h3 style="margin-top:26px">Trial timeline</h3>
-      <div class="timeline">
-        <div class="step"><span class="when">Day 0</span><h3>Approval and launch</h3><p>Finance sign-off, campaign goes live.</p></div>
-        <div class="step"><span class="when">Week 1</span><h3>Run and monitor</h3><p>Track pacing, CPM and reach daily.</p></div>
-        <div class="step"><span class="when">Week 2</span><h3>Run and optimise</h3><p>Adjust creative and targeting if needed.</p></div>
-        <div class="step gold"><span class="when">After week 2</span><h3>Results review</h3><p>Share results and recommend next steps.</p></div>
-      </div>
-    </section>
-
-    <!-- 5 Review -->
-    <section class="panel" data-slide="Review plan">
-      <div class="panel-head">
-        <div><span class="eyebrow">Review plan</span><h2>How we will judge the trial</h2></div>
-        <span class="muted">Benchmarks come from the projection</span>
-      </div>
-      <div class="metrics">
-        <div class="metric"><span class="dot"></span><div><b>Reach</b><span>Target 20,000 member accounts</span></div></div>
-        <div class="metric"><span class="dot"></span><div><b>Cost per 1,000 reached</b><span data-money-wrap="cpm|Target |">Target ₹675</span></div></div>
-        <div class="metric"><span class="dot"></span><div><b>Actual spend</b><span data-money-wrap="budget|Never above | total">Never above ₹13,500 total</span></div></div>
-        <div class="metric"><span class="dot" style="background:var(--gold)"></span><div><b>Company page visits</b><span>Change vs the 2 weeks before launch</span></div></div>
-        <div class="metric"><span class="dot" style="background:var(--gold)"></span><div><b>Engagement</b><span>Reactions, comments, shares, CTR</span></div></div>
-        <div class="metric"><span class="dot" style="background:var(--gold)"></span><div><b>Follower growth</b><span>Net new followers during the trial</span></div></div>
-      </div>
-      <div class="decisions">
-        <div class="dec go"><h3>Scale</h3><p data-money-wrap="cpm|Reach of 20,000 or more at a CPM of | or less, with a rise in page visits or followers.">Reach of 20,000 or more at a CPM of ₹675 or less, with a rise in page visits or followers.</p></div>
-        <div class="dec tune"><h3>Optimise and re-test</h3><p data-money-wrap="cpm|Reach below 20,000 or a CPM above |.">Reach below 20,000 or a CPM above ₹675.</p></div>
-        <div class="dec stop"><h3>Pause</h3><p>Weak delivery and no lift in visits, engagement or followers.</p></div>
-      </div>
-    </section>
-
-    <!-- 6 Approval -->
-    <section data-slide="Approval">
-      <div class="approve">
-        <div>
-          <span class="eyebrow" style="color:var(--gold)">Approval requested</span>
-          <h2 style="margin-top:6px;font-size:26px">Approve a two-week LinkedIn trial with a total budget of <span data-money="budget">₹13,500</span></h2>
-          <p>This is the minimum viable budget: LinkedIn's minimum daily budget of US$10 run for 14 days. Spend cannot exceed the total. Projections are based on the LinkedIn forecast, and we will bring the actual results back for review before any further spend.</p>
-        </div>
-        <ul class="num">
-          <li><span>Total budget</span><b data-money="budget">₹13,500</b></li>
-          <li><span>Daily budget</span><b data-money="daily">₹964</b></li>
-          <li><span>Duration</span><b>14 days</b></li>
-          <li><span>Projected reach</span><b>20,000</b></li>
-          <li><span>Market</span><b>United States</b></li>
-          <li><span>Next decision</span><b>Results review</b></li>
-        </ul>
-      </div>
-    </section>
-  </main>
-
-  <p class="foot">Amounts converted at an indicative rate of US$1 = ₹96.2 as of 15 Oct 2026 and rounded. Projections derived from the LinkedIn Campaign Manager forecast. Prepared by the Prowesstics Marketing Team.</p>
+  <footer class="strip">
+    <div class="prog" id="prog"></div>
+    <button class="nav" id="prev" aria-label="Previous slide">‹</button>
+    <div class="thumbs" id="thumbs"></div>
+    <button class="nav" id="next" aria-label="Next slide">›</button>
+    <span class="counter" id="count"></span>
+  </footer>
 </div>
-
-<nav class="pnav" aria-label="Presentation">
-  <button id="prev">Previous</button><span class="count" id="count">1 / 6</span><button id="next">Next</button><button id="exit">Exit</button>
-</nav>
-
+<div class="toast" id="toast" hidden></div>
 <script>
 (function(){
-  var INR_PER_USD = 96.2;
-  var D = { budget:13500, daily:964, spend1:6750, cpm:675 };
-  var MIN_DAILY = 964;              // LinkedIn minimum, US$10 per day
-  var REACH_PER_INR = 20000/13500;  // from the forecast performance
-  var cur = 'INR';
-  try{ var s = localStorage.getItem('li-cur'); if(s==='USD'||s==='INR') cur=s; }catch(e){}
+  var AUD = 2200000;
+  var DEF = {daily:10, days:14, cpm:7, freq:2, er:1.2, ctr:0.5, vr:70, fr:8, cur:'INR', inr:96.43, sgd:1.29};
+  var PRE = {min:{n:'Minimum', daily:10, days:14}, rec:{n:'Recommended', daily:15, days:21}, agg:{n:'Aggressive', daily:25, days:28}};
+  var CURS = ['INR','USD','SGD'];
+  var P = {}; for (var k in DEF) P[k] = DEF[k];
 
-  function fmt(v,c){
-    if(c==='USD'){ var u=v/INR_PER_USD; return 'US$' + (u<100 ? u.toFixed(2).replace(/\.00$/,'') : Math.round(u).toLocaleString('en-US')); }
-    return '₹' + Math.round(v).toLocaleString('en-IN');
+  function money(usd){ return moneyIn(usd, P.cur); }
+  function moneyIn(usd, c){
+    var v = c === 'INR' ? usd * P.inr : c === 'SGD' ? usd * P.sgd : usd;
+    if (c === 'INR') return '₹' + Math.round(v).toLocaleString('en-IN');
+    var s = v < 100 ? v.toFixed(2).replace(/\.00$/, '') : Math.round(v).toLocaleString('en-US');
+    return (c === 'USD' ? 'US$' : 'S$') + s;
   }
-  function other(c){ return c==='INR'?'USD':'INR'; }
-  function round500(n){ return Math.round(n/500)*500; }
+  function num(x){ return Math.round(x).toLocaleString('en-IN'); }
+  function pct(x){ return (+x.toFixed(2)) + '%'; }
+  function short(v){ return v >= 1e6 ? (+(v/1e6).toFixed(2)) + 'M' : v >= 1e3 ? (+(v/1e3).toFixed(1)) + 'k' : String(Math.round(v)); }
 
-  function render(){
-    document.querySelectorAll('[data-money]').forEach(function(el){ el.textContent = fmt(D[el.dataset.money],cur); });
-    document.querySelectorAll('[data-alt]').forEach(function(el){ el.textContent = '≈ ' + fmt(D[el.dataset.alt],other(cur)); });
-    document.querySelectorAll('[data-money-suffix]').forEach(function(el){ el.textContent = fmt(D[el.dataset.moneySuffix],cur) + ' per day'; });
-    document.querySelectorAll('[data-money-wrap]').forEach(function(el){ var p=el.dataset.moneyWrap.split('|'); el.textContent = p[1] + fmt(D[p[0]],cur) + p[2]; });
-    document.querySelectorAll('.seg button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.cur===cur); });
-    drawSpend(); plan();
+  var CTL = [
+    {k:'daily', g:'Budget', label:'Daily budget', min:10, max:100, step:0.5, fmt:money},
+    {k:'days', g:'Budget', label:'Duration', min:7, max:60, step:1, fmt:function(v){ return v + ' days'; }},
+    {k:'cpm', g:'Delivery', label:'Cost per 1,000 reached', min:3, max:20, step:0.1, fmt:money},
+    {k:'freq', g:'Delivery', label:'Views per account', min:1, max:5, step:0.1, fmt:function(v){ return v.toFixed(1) + '×'; }},
+    {k:'er', g:'Engagement', label:'Engagement rate', min:0.2, max:4, step:0.1, fmt:pct},
+    {k:'ctr', g:'Engagement', label:'Click-through rate', min:0.1, max:2, step:0.05, fmt:pct},
+    {k:'vr', g:'Engagement', label:'Clicks that visit the page', min:20, max:100, step:5, fmt:pct},
+    {k:'fr', g:'Engagement', label:'Visitors who follow', min:1, max:25, step:0.5, fmt:pct}
+  ];
+
+  function model(p){
+    var spend = p.daily * p.days;
+    var reach = Math.round(Math.min(spend / p.cpm * 1000, AUD) / 10) * 10;
+    var impr = reach * p.freq, clicks = impr * p.ctr / 100, visits = clicks * p.vr / 100;
+    return {spend:spend, reach:reach, impr:impr, eng:impr * p.er / 100, clicks:clicks, visits:visits, foll:visits * p.fr / 100};
   }
+  function withPreset(key){ var o = {}; for (var k in P) o[k] = P[k]; o.daily = PRE[key].daily; o.days = PRE[key].days; return o; }
 
-  var NS='http://www.w3.org/2000/svg';
-  function el(n,a,t){ var e=document.createElementNS(NS,n); for(var k in a) e.setAttribute(k,a[k]); if(t!=null) e.textContent=t; return e; }
+  // Load scenario from the link
+  try {
+    var q = new URLSearchParams(location.search);
+    CTL.forEach(function(c){ if (q.has(c.k)) { var v = parseFloat(q.get(c.k)); if (!isNaN(v)) P[c.k] = Math.min(c.max, Math.max(c.min, v)); } });
+    if (CURS.indexOf(q.get('cur')) > -1) P.cur = q.get('cur');
+    ['inr','sgd'].forEach(function(k){ var v = parseFloat(q.get(k)); if (v > 0) P[k] = v; });
+  } catch (e) {}
 
-  function bars(target,rows,max,ticks,tickFmt,valFmt,cap,label){
-    var W=520,H=230,L=96,R=24,T=16,B=36;
-    var svg=el('svg',{viewBox:'0 0 '+W+' '+H,width:'100%',role:'img','aria-label':label});
-    var x=function(v){return L+(W-L-R)*v/max;};
-    ticks.forEach(function(v){
-      svg.appendChild(el('line',{x1:x(v),x2:x(v),y1:T,y2:H-B,stroke:'var(--line)','stroke-width':1}));
-      svg.appendChild(el('text',{x:x(v),y:H-B+20,'text-anchor':'middle','font-size':12,fill:'var(--muted)'},tickFmt(v)));
-    });
-    rows.forEach(function(r,i){
-      var y=T+30+i*80;
-      svg.appendChild(el('text',{x:L-12,y:y+16,'text-anchor':'end','font-size':14,'font-weight':700,fill:'var(--ink)'},r[0]));
-      svg.appendChild(el('rect',{x:x(0),y:y,width:x(r[1])-x(0),height:24,rx:4,fill:r[2]}));
-      svg.appendChild(el('text',{x:x(r[1])+8,y:y+17,'font-size':13,'font-weight':700,fill:'var(--ink)'},valFmt(r[1])));
-    });
-    if(cap){
-      var cx=x(cap);
-      svg.appendChild(el('line',{x1:cx,x2:cx,y1:T,y2:H-B,stroke:'var(--gold)','stroke-width':3}));
-      svg.appendChild(el('text',{x:cx-6,y:T+10,'text-anchor':'end','font-size':12,'font-weight':700,fill:'var(--ink)'},'Budget '+fmt(cap,cur)));
+  var $ = function(s){ return document.querySelector(s); };
+  var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+  // Build controls
+  var box = $('#ctls'), groups = {};
+  CTL.forEach(function(c){
+    if (!groups[c.g]) { var d = document.createElement('div'); d.className = 'grp'; d.innerHTML = '<h3>' + c.g + '</h3>'; box.appendChild(d); groups[c.g] = d; }
+    var w = document.createElement('div'); w.className = 'ctl';
+    w.innerHTML = '<label for="in-' + c.k + '"><span>' + c.label + '</span><output id="o-' + c.k + '"></output></label>' +
+      '<input type="range" id="in-' + c.k + '" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '">';
+    groups[c.g].appendChild(w);
+    c.el = w.querySelector('input'); c.out = w.querySelector('output');
+    c.el.addEventListener('input', function(){ P[c.k] = +c.el.value; render(); });
+  });
+  var rInr = $('#r-inr'), rSgd = $('#r-sgd');
+  rInr.addEventListener('input', function(){ var v = parseFloat(rInr.value); if (v > 0) { P.inr = v; render(); } });
+  rSgd.addEventListener('input', function(){ var v = parseFloat(rSgd.value); if (v > 0) { P.sgd = v; render(); } });
+  $$('#cur button').forEach(function(b){ b.addEventListener('click', function(){ P.cur = b.dataset.c; render(); }); });
+  $$('#presets button').forEach(function(b){ b.addEventListener('click', function(){ applyPreset(b.dataset.p); }); });
+  $('#reset').addEventListener('click', function(){ ['daily','days','cpm','freq','er','ctr','vr','fr'].forEach(function(k){ P[k] = DEF[k]; }); render(); toast('Reset to the proposal'); });
+  function applyPreset(key){ P.daily = PRE[key].daily; P.days = PRE[key].days; render(); toast(PRE[key].n + ' scenario applied'); }
+
+  // Charts
+  var NS = 'http://www.w3.org/2000/svg';
+  function S(n, a, t){ var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; return e; }
+  function niceStep(max, count){ var raw = max / count || 1, mag = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / mag; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * mag; }
+
+  function drawWeek(m){
+    var W = 700, H = 440, L = 64, R = 20, T = 28, B = 40, N = P.days, wk = Math.ceil(N / 7);
+    var step = niceStep(m.reach, 5), top = Math.ceil(m.reach / step) * step || 1;
+    var svg = S('svg', {viewBox:'0 0 ' + W + ' ' + H, role:'img', 'aria-label':'Reach added each week and cumulative reach'});
+    var y = function(v){ return T + (H - T - B) * (1 - v / top); };
+    for (var t = 0; t <= top + 1e-9; t += step) {
+      svg.appendChild(S('line', {x1:L, x2:W - R, y1:y(t), y2:y(t), stroke:'#DCE2EB', 'stroke-width':1}));
+      svg.appendChild(S('text', {x:L - 10, y:y(t) + 4, 'text-anchor':'end', 'font-size':13, fill:'#46546F'}, short(t)));
     }
-    document.getElementById(target).replaceChildren(svg);
-  }
-  function drawReach(){
-    bars('reach-chart',[['1 week',10000,'var(--teal)'],['2 weeks',20000,'var(--gold)']],25000,[0,5000,10000,15000,20000,25000],
-      function(v){return v===0?'0':(v/1000)+'k';},function(v){return v.toLocaleString('en-IN');},null,'Projected reach: 1 week 10,000; 2 weeks 20,000');
-  }
-  function drawSpend(){
-    bars('spend-chart',[['Week 1',6750,'var(--teal)'],['Week 2',13500,'var(--teal)']],18000,[0,4500,9000,13500,18000],
-      function(v){return fmt(v,cur);},function(v){return fmt(v,cur);},13500,'Cumulative spend: week 1 6,750; week 2 13,500 rupees');
+    var bw = (W - L - R) / wk, cum = 0, pts = [];
+    for (var i = 0; i < wk; i++) {
+      var d = Math.min(7, N - 7 * i), add = m.reach * d / N; cum += add;
+      var x = L + bw * i;
+      svg.appendChild(S('rect', {x:x + bw * 0.2, y:y(add), width:bw * 0.6, height:Math.max(0, y(0) - y(add)), rx:4, fill:'#5BB4BC'}));
+      svg.appendChild(S('text', {x:x + bw / 2, y:H - B + 22, 'text-anchor':'middle', 'font-size':13, fill:'#46546F'}, 'W' + (i + 1)));
+      pts.push([x + bw / 2, y(cum)]);
+    }
+    svg.appendChild(S('path', {d:'M' + pts.map(function(p){ return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L'), fill:'none', stroke:'#0A1F44', 'stroke-width':2.5}));
+    pts.forEach(function(p, i){ svg.appendChild(S('circle', {cx:p[0], cy:p[1], r:i === pts.length - 1 ? 5.5 : 3.5, fill:'#0A1F44'})); });
+    var lp = pts[pts.length - 1];
+    svg.appendChild(S('text', {x:Math.min(lp[0], W - R), y:Math.max(lp[1] - 12, 14), 'text-anchor':lp[0] > W - 90 ? 'end' : 'middle', 'font-size':14, 'font-weight':500, fill:'#0A1F44'}, num(m.reach)));
+    $('#c-week').replaceChildren(svg);
+
+    var h = '<thead><tr><th>Week</th><th class="r">Days</th><th class="r">Spend</th><th class="r">Cumulative reach</th><th class="r">Followers</th></tr></thead><tbody>';
+    var c2 = 0, s2 = 0;
+    for (var j = 0; j < wk; j++) {
+      var dd = Math.min(7, N - 7 * j); c2 += m.reach * dd / N; s2 += P.daily * dd;
+      h += '<tr><td>Week ' + (j + 1) + '</td><td class="r">' + dd + '</td><td class="r">' + money(P.daily * dd) + '</td><td class="r">' + num(c2) + '</td><td class="r">' + num(m.foll * c2 / (m.reach || 1)) + '</td></tr>';
+    }
+    h += '<tr class="tot"><td>Total</td><td class="r">' + N + '</td><td class="r">' + money(s2) + '</td><td class="r">' + num(m.reach) + '</td><td class="r">' + num(m.foll) + '</td></tr></tbody>';
+    $('#t-week').innerHTML = h;
   }
 
-  var bs=document.getElementById('budget-slider'), ws=document.getElementById('weeks-slider');
-  function plan(){
-    var b=+bs.value, w=+ws.value, days=w*7, day=b/days;
-    document.getElementById('budget-label').textContent=fmt(b,cur);
-    document.getElementById('weeks-label').textContent=w+(w===1?' week':' weeks');
-    document.getElementById('p-reach').textContent=round500(b*REACH_PER_INR).toLocaleString('en-IN');
-    document.getElementById('p-spend').textContent=fmt(b,cur);
-    document.getElementById('p-day').textContent=fmt(day,cur);
-    document.getElementById('p-cpm').textContent=fmt(D.cpm,cur);
-    var f=document.getElementById('planner-flag');
-    if(b===13500&&w===2) f.textContent='Proposed plan: '+fmt(13500,cur)+' over 2 weeks.';
-    else if(day<MIN_DAILY-1) f.textContent='Not valid: '+fmt(day,cur)+' per day is below LinkedIn\'s minimum daily budget of '+fmt(MIN_DAILY,cur)+'. Raise the budget to at least '+fmt(MIN_DAILY*days,cur)+'.';
-    else f.textContent='Scenario only. The approval request stays at '+fmt(13500,cur)+' over 2 weeks.';
+  function drawDur(){
+    var ds = [7, 14, 21, 28, 42, 60]; if (ds.indexOf(P.days) < 0) ds.push(P.days); ds.sort(function(a, b){ return a - b; });
+    var vals = ds.map(function(d){ return Math.min(P.daily * d / P.cpm * 1000, AUD); });
+    var max = Math.max.apply(null, vals), step = niceStep(max, 5), top = Math.ceil(max / step) * step || 1;
+    var W = 1110, H = 520, L = 70, R = 20, T = 34, B = 62;
+    var svg = S('svg', {viewBox:'0 0 ' + W + ' ' + H, role:'img', 'aria-label':'Projected reach by campaign duration'});
+    var y = function(v){ return T + (H - T - B) * (1 - v / top); };
+    for (var t = 0; t <= top + 1e-9; t += step) {
+      svg.appendChild(S('line', {x1:L, x2:W - R, y1:y(t), y2:y(t), stroke:'#DCE2EB', 'stroke-width':1}));
+      svg.appendChild(S('text', {x:L - 10, y:y(t) + 4, 'text-anchor':'end', 'font-size':13, fill:'#46546F'}, short(t)));
+    }
+    var bw = (W - L - R) / ds.length;
+    ds.forEach(function(d, i){
+      var x = L + bw * i, v = vals[i], cur = d === P.days;
+      svg.appendChild(S('rect', {x:x + bw * 0.22, y:y(v), width:bw * 0.56, height:Math.max(0, y(0) - y(v)), rx:5, fill:cur ? '#E8B452' : '#5BB4BC'}));
+      svg.appendChild(S('text', {x:x + bw / 2, y:y(v) - 10, 'text-anchor':'middle', 'font-size':15, 'font-weight':500, fill:'#0A1F44'}, num(v)));
+      svg.appendChild(S('text', {x:x + bw / 2, y:H - B + 24, 'text-anchor':'middle', 'font-size':14, 'font-weight':cur ? 500 : 400, fill:'#0A1F44'}, d + ' days'));
+      svg.appendChild(S('text', {x:x + bw / 2, y:H - B + 44, 'text-anchor':'middle', 'font-size':13, fill:'#46546F'}, money(P.daily * d)));
+    });
+    $('#c-dur').replaceChildren(svg);
   }
-  bs.addEventListener('input',plan); ws.addEventListener('input',plan);
 
-  document.querySelectorAll('.seg button').forEach(function(b){
-    b.addEventListener('click',function(){ cur=b.dataset.cur; try{localStorage.setItem('li-cur',cur);}catch(e){} render(); });
+  function drawScn(){
+    var cols = [['min', withPreset('min')], ['rec', withPreset('rec')], ['agg', withPreset('agg')], [null, P]];
+    var rows = [
+      ['Daily budget', function(p){ return money(p.daily); }],
+      ['Duration', function(p){ return p.days + ' days'; }],
+      ['Total budget', function(p, m){ return money(m.spend); }],
+      ['Projected reach', function(p, m){ return num(m.reach); }],
+      ['Impressions', function(p, m){ return num(m.impr); }],
+      ['Page visits', function(p, m){ return num(m.visits); }],
+      ['New followers', function(p, m){ return num(m.foll); }],
+      ['Cost per new follower', function(p, m){ return m.foll >= 1 ? money(m.spend / m.foll) : 'n/a'; }]
+    ];
+    var h = '<thead><tr><th>Metric</th>';
+    cols.forEach(function(c){
+      if (c[0]) { var on = P.daily === PRE[c[0]].daily && P.days === PRE[c[0]].days;
+        h += '<th class="r">' + PRE[c[0]].n + '<button class="apply' + (on ? ' on' : '') + '" data-p="' + c[0] + '" style="margin-left:auto;margin-top:6px">' + (on ? 'Applied' : 'Apply') + '</button></th>'; }
+      else h += '<th class="r cur">Current scenario</th>';
+    });
+    h += '</tr></thead><tbody>';
+    var ms = cols.map(function(c){ return model(c[1]); });
+    rows.forEach(function(r){
+      h += '<tr><td>' + r[0] + '</td>';
+      cols.forEach(function(c, i){ h += '<td class="r' + (c[0] ? '' : ' cur') + '">' + r[1](c[1], ms[i]) + '</td>'; });
+      h += '</tr>';
+    });
+    $('#t-scn').innerHTML = h + '</tbody>';
+  }
+  $('#t-scn').addEventListener('click', function(e){ var b = e.target.closest('.apply'); if (b) applyPreset(b.dataset.p); });
+
+  // Render everything
+  function render(){
+    var m = model(P), others = CURS.filter(function(c){ return c !== P.cur; });
+    var V = {
+      daily:money(P.daily), spend:money(m.spend), cpm:money(P.cpm), days:P.days + ' days', daysN:String(P.days),
+      weeks:(P.days % 7 ? (P.days / 7).toFixed(1) : P.days / 7) + ' weeks',
+      reach:num(m.reach), impr:num(m.impr), eng:num(m.eng), clicks:num(m.clicks), visits:num(m.visits), foll:num(m.foll),
+      freq:P.freq.toFixed(1) + '×', er:pct(P.er), ctr:pct(P.ctr), vr:pct(P.vr), fr:pct(P.fr),
+      spendINR:moneyIn(m.spend, 'INR'), spendUSD:moneyIn(m.spend, 'USD'), spendSGD:moneyIn(m.spend, 'SGD'),
+      altA:moneyIn(m.spend, others[0]), altB:moneyIn(m.spend, others[1]),
+      cpv:m.visits >= 1 ? money(m.spend / m.visits) : 'n/a', cpf:m.foll >= 1 ? money(m.spend / m.foll) : 'n/a',
+      halfReach:num(m.reach / 2), mid:'Day ' + Math.ceil(P.days / 2), end:'Day ' + P.days, rev:'Day ' + (P.days + 3),
+      rate:'US$1 = ₹' + P.inr.toFixed(2) + ' = S$' + P.sgd.toFixed(3)
+    };
+    $$('[data-v]').forEach(function(el){ el.textContent = V[el.dataset.v]; });
+    CTL.forEach(function(c){ if (+c.el.value !== P[c.k]) c.el.value = P[c.k]; c.out.textContent = c.fmt(P[c.k]); });
+    if (document.activeElement !== rInr) rInr.value = P.inr;
+    if (document.activeElement !== rSgd) rSgd.value = P.sgd;
+    $$('#cur button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.c === P.cur); });
+    $$('#presets button').forEach(function(b){ var p = PRE[b.dataset.p]; b.classList.toggle('on', P.daily === p.daily && P.days === p.days); });
+    drawWeek(m); drawDur(); drawScn(); syncURL();
+  }
+
+  // Slides
+  var slides = $$('.slide'), idx = 0, thumbs = $('#thumbs');
+  slides.forEach(function(s, i){
+    var b = document.createElement('button');
+    b.innerHTML = '<b>' + (i + 1) + '</b>' + s.dataset.t;
+    b.setAttribute('aria-label', 'Slide ' + (i + 1) + ': ' + s.dataset.t);
+    b.addEventListener('click', function(){ show(i); });
+    thumbs.appendChild(b);
   });
-
-  var slides=[].slice.call(document.querySelectorAll('main > section')), idx=0;
-  function show(i){ idx=Math.max(0,Math.min(slides.length-1,i)); slides.forEach(function(s,k){s.classList.toggle('active',k===idx);}); document.getElementById('count').textContent=(idx+1)+' / '+slides.length; window.scrollTo(0,0); }
-  document.getElementById('present-btn').addEventListener('click',function(){ var on=document.body.classList.toggle('present'); this.textContent=on?'Exit presentation':'Present'; if(on){show(0); try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(function(){});}catch(e){}} else exit(); });
-  function exit(){ document.body.classList.remove('present'); document.getElementById('present-btn').textContent='Present'; try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(e){} }
-  document.getElementById('prev').addEventListener('click',function(){show(idx-1);});
-  document.getElementById('next').addEventListener('click',function(){show(idx+1);});
-  document.getElementById('exit').addEventListener('click',exit);
-  document.addEventListener('keydown',function(e){
-    if(!document.body.classList.contains('present')) return;
-    if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();show(idx+1);}
-    if(e.key==='ArrowLeft'){show(idx-1);}
-    if(e.key==='Escape'){exit();}
+  function show(i){
+    idx = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach(function(s, k){ s.classList.toggle('active', k === idx); s.setAttribute('aria-hidden', k !== idx); });
+    $$('#thumbs button').forEach(function(b, k){ b.setAttribute('aria-current', k === idx); });
+    $('#prog').style.width = ((idx + 1) / slides.length * 100) + '%';
+    $('#count').textContent = (idx + 1) + ' / ' + slides.length;
+    $('#prev').disabled = idx === 0; $('#next').disabled = idx === slides.length - 1;
+    syncURL();
+  }
+  $('#prev').addEventListener('click', function(){ show(idx - 1); });
+  $('#next').addEventListener('click', function(){ show(idx + 1); });
+  document.addEventListener('keydown', function(e){
+    var t = e.target.tagName;
+    if (t === 'INPUT' || t === 'TEXTAREA') return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && t !== 'BUTTON')) { e.preventDefault(); show(idx + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(idx - 1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (/^[1-9]$/.test(e.key) && +e.key <= slides.length) show(+e.key - 1);
+    else if (e.key === 'f' || e.key === 'F') toggleFs();
   });
+  var tx = null, deck = $('#deck');
+  deck.addEventListener('touchstart', function(e){ tx = e.touches[0].clientX; }, {passive:true});
+  deck.addEventListener('touchend', function(e){ if (tx == null) return; var dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) show(idx + (dx < 0 ? 1 : -1)); tx = null; });
 
-  drawReach(); render();
+  // Link, full screen, scaling
+  var urlTimer;
+  function scenarioURL(){
+    var q = new URLSearchParams();
+    CTL.forEach(function(c){ q.set(c.k, P[c.k]); });
+    q.set('cur', P.cur); q.set('inr', P.inr); q.set('sgd', P.sgd); q.set('s', idx + 1);
+    return location.origin + location.pathname + '?' + q.toString();
+  }
+  function syncURL(){ clearTimeout(urlTimer); urlTimer = setTimeout(function(){ try { history.replaceState(null, '', scenarioURL()); } catch (e) {} }, 250); }
+  $('#copy').addEventListener('click', function(){
+    var url = scenarioURL();
+    try { history.replaceState(null, '', url); } catch (e) {}
+    var fallback = function(){ toast('Copy this scenario link:', url); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function(){ toast('Scenario link copied'); }, fallback);
+    else fallback();
+  });
+  function toggleFs(){
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function(){});
+    } catch (e) {}
+  }
+  $('#fs').addEventListener('click', toggleFs);
+  document.addEventListener('fullscreenchange', function(){ $('#fs').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; });
+  var toastTimer;
+  function toast(msg, link){
+    var el = $('#toast'); el.textContent = msg;
+    if (link) { var i = document.createElement('input'); i.value = link; i.readOnly = true; el.appendChild(document.createElement('br')); el.appendChild(i); setTimeout(function(){ i.select(); }, 30); }
+    el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function(){ el.hidden = true; }, link ? 9000 : 2200);
+  }
+  function fit(){
+    var s = Math.min((window.innerWidth - 16) / 1600, (window.innerHeight - 16) / 900);
+    if (document.fullscreenElement) s = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+    document.getElementById('stage').style.setProperty('--s', Math.max(s, 0.1));
+  }
+  window.addEventListener('resize', fit); document.addEventListener('fullscreenchange', fit);
+
+  fit(); render();
+  var start = 1; try { start = parseInt(new URLSearchParams(location.search).get('s'), 10) || 1; } catch (e) {}
+  show(start - 1);
 })();
 </script>
-
 </body>
 </html>
